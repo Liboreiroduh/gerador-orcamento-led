@@ -1,0 +1,177 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Orçamento {{ orcamento.numero }} - LED Expert{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-file-invoice"></i> Orçamento {{ orcamento.numero }}</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'orcamentos:orcamento_pdf' orcamento.pk %}" class="btn btn-success">
+            <i class="fas fa-file-pdf"></i> Gerar PDF
+        </a>
+        <a href="{% url 'orcamentos:orcamento_lista' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Informações do Orçamento</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Número:</strong> {{ orcamento.numero }}</p>
+                        <p><strong>Cliente:</strong> {{ orcamento.cliente_nome }}</p>
+                        <p><strong>Vendedor:</strong> {{ orcamento.vendedor.nome }}</p>
+                        <p><strong>Data:</strong> {{ orcamento.data|date:"d/m/Y" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Desconto:</strong> 
+                            {% if orcamento.desconto_percent %}
+                                {{ orcamento.desconto_percent }}%
+                            {% else %}
+                                Sem desconto
+                            {% endif %}
+                        </p>
+                        <p><strong>Dólar Referência:</strong> R$ {{ orcamento.dolar_referencia }}</p>
+                        <p><strong>Criado por:</strong> {{ orcamento.criado_por.username }}</p>
+                        <p><strong>Criado em:</strong> {{ orcamento.criado_em|date:"d/m/Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Itens do Orçamento</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Descrição</th>
+                                <th>Qtd</th>
+                                <th>Un</th>
+                                <th>Preço Unit</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ item.get_tipo_display }}</span>
+                                    </td>
+                                    <td>{{ item.descricao }}</td>
+                                    <td>{{ item.quantidade }}</td>
+                                    <td>{{ item.unidade }}</td>
+                                    <td>
+                                        {% if item.is_incluso %}
+                                            <span class="text-success">Incluso</span>
+                                        {% else %}
+                                            R$ {{ item.preco_unit|floatformat:2 }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.is_incluso %}
+                                            <span class="text-success">Incluso</span>
+                                        {% else %}
+                                            R$ {{ item.subtotal|floatformat:2 }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Resumo Financeiro</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Base para Desconto:</span>
+                        <strong>R$ {{ totais.total_base_desconto|floatformat:2 }}</strong>
+                    </div>
+                </div>
+                
+                {% if totais.tem_desconto %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Desconto ({{ orcamento.desconto_percent }}%):</span>
+                            <strong class="text-danger">-R$ {{ totais.valor_desconto|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <hr>
+                
+                {% if totais.tem_desconto %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>TOTAL À PRAZO:</span>
+                            <strong class="text-primary">R$ {{ totais.total_geral_prazo|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>TOTAL À VISTA:</span>
+                            <strong class="text-success">R$ {{ totais.total_geral_vista|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>TOTAL:</span>
+                            <strong class="text-primary">R$ {{ totais.total_geral_prazo|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Dólar hoje:</span>
+                        <strong>R$ {{ orcamento.dolar_referencia|floatformat:2 }}</strong>
+                    </div>
+                </div>
+                
+                <div class="text-muted small">
+                    <p>Difal sob responsabilidade do cliente</p>
+                </div>
+            </div>
+        </div>
+
+        {% if orcamento.distancia_km_ida or orcamento.horas_viagem_ida %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Informações de Frete</h5>
+                </div>
+                <div class="card-body">
+                    {% if orcamento.distancia_km_ida %}
+                        <p><strong>Distância (ida):</strong> {{ orcamento.distancia_km_ida }} km</p>
+                    {% endif %}
+                    {% if orcamento.horas_viagem_ida %}
+                        <p><strong>Horas de viagem (ida):</strong> {{ orcamento.horas_viagem_ida }} horas</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

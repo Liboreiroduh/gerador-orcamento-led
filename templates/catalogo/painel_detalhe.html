@@ -1,0 +1,251 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ painel.modelo }} - LED Expert{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-image {
+        height: 300px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        color: #dee2e6;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+    .spec-table {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .spec-table th {
+        background-color: #ff6b35;
+        color: white;
+        border: none;
+        width: 30%;
+    }
+    .spec-table td {
+        border: none;
+        vertical-align: middle;
+    }
+    .price-card {
+        background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+        color: white;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+    }
+    .price-card h3 {
+        font-size: 2.5rem;
+        margin: 0;
+        font-weight: bold;
+    }
+    .badge-custom {
+        background-color: #ff6b35;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-tv"></i> {{ painel.modelo }}</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'catalogo:catalogo_lista' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar ao Catálogo
+        </a>
+        <a href="{% url 'orcamentos:orcamento_novo' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Usar em Orçamento
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="product-image">
+            <i class="fas fa-tv"></i>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h3>Especificações Técnicas</h3>
+                <table class="table spec-table">
+                    <tr>
+                        <th><i class="fas fa-tag"></i> Modelo</th>
+                        <td>{{ painel.modelo }}</td>
+                    </tr>
+                    <tr>
+                        <th><i class="fas fa-layer-group"></i> Tipo</th>
+                        <td>
+                            <span class="badge badge-custom">{{ painel.get_tipo_display }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><i class="fas fa-th"></i> Pixel Pitch</th>
+                        <td>{{ painel.pixel_pitch }}</td>
+                    </tr>
+                    <tr>
+                        <th><i class="fas fa-ruler-horizontal"></i> Largura</th>
+                        <td>{{ painel.largura_mm }} mm</td>
+                    </tr>
+                    <tr>
+                        <th><i class="fas fa-ruler-vertical"></i> Altura</th>
+                        <td>{{ painel.altura_mm }} mm</td>
+                    </tr>
+                    <tr>
+                        <th><i class="fas fa-expand-arrows-alt"></i> Área</th>
+                        <td>{{ painel.area_m2|floatformat:2 }} m²</td>
+                    </tr>
+                    {% if painel.linha %}
+                    <tr>
+                        <th><i class="fas fa-cube"></i> Linha</th>
+                        <td>{{ painel.get_linha_display }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Cálculos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Preço por m²:</span>
+                                <strong>R$ {{ painel.preco_m2|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Resolução (largura):</span>
+                                <strong>{{ painel.largura_mm|floatformat:0 }} px</strong>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Resolução (altura):</span>
+                                <strong>{{ painel.altura_mm|floatformat:0 }} px</strong>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Resolução Total:</span>
+                                <strong>{{ painel.largura_mm|floatformat:0 }} × {{ painel.altura_mm|floatformat:0 }} px</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Aplicações</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if painel.tipo == 'indoor' %}
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Shopping Centers</li>
+                                <li><i class="fas fa-check text-success"></i> Estádios</li>
+                                <li><i class="fas fa-check text-success"></i> Auditórios</li>
+                                <li><i class="fas fa-check text-success"></i> Shows e Eventos</li>
+                                <li><i class="fas fa-check text-success"></i> Centros de Convenções</li>
+                            </ul>
+                        {% else %}
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Fachadas de Edifícios</li>
+                                <li><i class="fas fa-check text-success"></i> Placas de Publicidade</li>
+                                <li><i class="fas fa-check text-success"></i> Estádios Externos</li>
+                                <li><i class="fas fa-check text-success"></i> Postos de Gasolina</li>
+                                <li><i class="fas fa-check text-success"></i> Sinalização Urbana</li>
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="price-card mb-4">
+            <h3>R$ {{ painel.preco_gabinete|floatformat:2 }}</h3>
+            <p class="mb-0">Preço por gabinete</p>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Ações Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'orcamentos:orcamento_novo' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Criar Orçamento
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="window.print()">
+                        <i class="fas fa-print"></i> Imprimir Ficha
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="shareProduct()">
+                        <i class="fas fa-share"></i> Compartilhar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Informações Adicionais</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted">Peso aproximado:</small>
+                    <p class="mb-0">~{{ painel.area_m2|floatformat:1 }} × 15 kg = {{ painel.area_m2|floatformat:1|multiply:15 }} kg</p>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Consumo:</small>
+                    <p class="mb-0">~{{ painel.area_m2|floatformat:1 }} × 120W = {{ painel.area_m2|floatformat:1|multiply:120 }} W</p>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Voltagem:</small>
+                    <p class="mb-0">110V/220V</p>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Temperatura:</small>
+                    <p class="mb-0">-20°C a 60°C</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function shareProduct() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ painel.modelo }} - LED Expert',
+            text: 'Confira este painel LED: {{ painel.modelo }} - {{ painel.get_tipo_display }} {{ painel.pixel_pitch }}',
+            url: window.location.href
+        });
+    } else {
+        // Fallback para navegadores que não suportam Web Share API
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('Link copiado para a área de transferência!');
+        });
+    }
+}
+
+// Template filter para multiplicação (simulado)
+// Em um projeto real, você criaria um template filter personalizado
+</script>
+{% endblock %}

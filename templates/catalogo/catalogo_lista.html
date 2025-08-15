@@ -1,0 +1,298 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Catálogo - LED Expert{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    .product-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        border-color: #ff6b35;
+    }
+    .product-image {
+        height: 200px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #dee2e6;
+    }
+    .product-body {
+        padding: 1rem;
+    }
+    .product-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    .product-specs {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+    .product-price {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #28a745;
+        margin-bottom: 1rem;
+    }
+    .badge-custom {
+        background-color: #ff6b35;
+        color: white;
+    }
+    .filter-section {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-th-large"></i> Catálogo de Produtos</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'orcamentos:orcamento_novo' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Novo Orçamento
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="filter-section">
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <label for="search" class="form-label">Buscar</label>
+            <input type="text" class="form-control" id="search" name="search" 
+                   placeholder="Modelo ou especificação" value="{{ filtros.search }}">
+        </div>
+        <div class="col-md-2">
+            <label for="tipo" class="form-label">Tipo</label>
+            <select class="form-select" id="tipo" name="tipo">
+                <option value="">Todos</option>
+                {% for value, label in tipos_painel %}
+                    <option value="{{ value }}" {% if filtros.tipo == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="linha" class="form-label">Linha</label>
+            <select class="form-select" id="linha" name="linha">
+                <option value="">Todas</option>
+                {% for value, label in linhas_painel %}
+                    <option value="{{ value }}" {% if filtros.linha == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="pixel_pitch" class="form-label">Pixel Pitch</label>
+            <select class="form-select" id="pixel_pitch" name="pixel_pitch">
+                <option value="">Todos</option>
+                {% for pitch in pixel_pitches %}
+                    <option value="{{ pitch }}" {% if filtros.pixel_pitch == pitch %}selected{% endif %}>
+                        {{ pitch }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">&nbsp;</label>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">&nbsp;</label>
+            <div class="d-grid">
+                <a href="{% url 'catalogo:catalogo_lista' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Painéis -->
+{% if paineis %}
+    <div class="mb-5">
+        <h3 class="mb-4"><i class="fas fa-tv"></i> Painéis (Gabinetes)</h3>
+        <div class="product-grid">
+            {% for painel in paineis %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <i class="fas fa-tv"></i>
+                    </div>
+                    <div class="product-body">
+                        <div class="product-title">{{ painel.modelo }}</div>
+                        <div class="product-specs">
+                            <span class="badge badge-custom me-1">{{ painel.get_tipo_display }}</span>
+                            <span class="badge bg-secondary">{{ painel.pixel_pitch }}</span>
+                            {% if painel.linha %}
+                                <span class="badge bg-info">{{ painel.get_linha_display }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-specs">
+                            <i class="fas fa-ruler-combined"></i> 
+                            {{ painel.largura_mm }} × {{ painel.altura_mm }} mm
+                        </div>
+                        <div class="product-specs">
+                            <i class="fas fa-expand"></i> 
+                            {{ painel.area_m2|floatformat:2 }} m²
+                        </div>
+                        <div class="product-price">
+                            R$ {{ painel.preco_gabinete|floatformat:2 }}
+                        </div>
+                        <div class="d-grid">
+                            <a href="{% url 'catalogo:painel_detalhe' painel.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye"></i> Ver Detalhes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Paginação Painéis -->
+        {% if paineis.has_other_pages %}
+            <nav aria-label="Navegação de painéis" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if paineis.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ paineis.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                Anterior
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in paineis.paginator.page_range %}
+                        {% if paineis.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > paineis.number|add:'-3' and num < paineis.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if paineis.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ paineis.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                Próximo
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+{% endif %}
+
+<!-- Controladoras -->
+{% if controladoras %}
+    <div class="mb-5">
+        <h3 class="mb-4"><i class="fas fa-microchip"></i> Controladoras</h3>
+        <div class="product-grid">
+            {% for controladora in controladoras %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <div class="product-body">
+                        <div class="product-title">{{ controladora.modelo }}</div>
+                        <div class="product-specs">
+                            {% if controladora.ficha_tecnica %}
+                                <small>{{ controladora.ficha_tecnica|truncatewords:20 }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="product-price">
+                            R$ {{ controladora.preco|floatformat:2 }}
+                        </div>
+                        <div class="d-grid">
+                            <a href="{% url 'catalogo:controladora_detalhe' controladora.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye"></i> Ver Detalhes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Paginação Controladoras -->
+        {% if controladoras.has_other_pages %}
+            <nav aria-label="Navegação de controladoras" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if controladoras.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ controladoras.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                Anterior
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in controladoras.paginator.page_range %}
+                        {% if controladoras.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > controladoras.number|add:'-3' and num < controladoras.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if controladoras.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ controladoras.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">
+                                Próximo
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+{% endif %}
+
+<!-- Mensagem se não houver resultados -->
+{% if not paineis and not controladoras %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <h5>Nenhum produto encontrado</h5>
+        <p class="text-muted">Tente ajustar os filtros ou buscar com outros termos.</p>
+        <a href="{% url 'catalogo:catalogo_lista' %}" class="btn btn-outline-primary">
+            <i class="fas fa-redo"></i> Limpar Filtros
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}

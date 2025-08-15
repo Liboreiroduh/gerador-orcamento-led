@@ -1,0 +1,150 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Lista de Orçamentos - LED Expert{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-list"></i> Orçamentos</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'orcamentos:orcamento_novo' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Novo Orçamento
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">Buscar</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       placeholder="Número ou cliente" value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <label for="vendedor" class="form-label">Vendedor</label>
+                <select class="form-select" id="vendedor" name="vendedor">
+                    <option value="">Todos</option>
+                    {% for vendedor in vendedores %}
+                        <option value="{{ vendedor.id }}" 
+                                {% if vendedor.id|stringformat:"s" == vendedor_id %}selected{% endif %}>
+                            {{ vendedor.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <a href="{% url 'orcamentos:orcamento_lista' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Limpar
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if page_obj.object_list %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Cliente</th>
+                            <th>Vendedor</th>
+                            <th>Data</th>
+                            <th>Total à Prazo</th>
+                            <th>Total à Vista</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orcamento in page_obj.object_list %}
+                            <tr>
+                                <td><strong>{{ orcamento.numero }}</strong></td>
+                                <td>{{ orcamento.cliente_nome }}</td>
+                                <td>{{ orcamento.vendedor.nome }}</td>
+                                <td>{{ orcamento.data|date:"d/m/Y" }}</td>
+                                <td>{{ orcamento.total_geral_prazo|floatformat:2 }}</td>
+                                <td>{{ orcamento.total_geral_vista|floatformat:2 }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'orcamentos:orcamento_detalhe' orcamento.pk %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'orcamentos:orcamento_pdf' orcamento.pk %}" 
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Navegação de páginas">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if vendedor_id %}&vendedor={{ vendedor_id }}{% endif %}">
+                                    Anterior
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if vendedor_id %}&vendedor={{ vendedor_id }}{% endif %}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if vendedor_id %}&vendedor={{ vendedor_id }}{% endif %}">
+                                    Próximo
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5>Nenhum orçamento encontrado</h5>
+                <p class="text-muted">Crie seu primeiro orçamento para começar.</p>
+                <a href="{% url 'orcamentos:orcamento_novo' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Novo Orçamento
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

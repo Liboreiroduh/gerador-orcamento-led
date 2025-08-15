@@ -1,141 +1,317 @@
-# 🚀 Welcome to Z.ai Code Scaffold
+# Gerador Automático de Orçamento - LED Expert
 
-A modern, production-ready web application scaffold powered by cutting-edge technologies, designed to accelerate your development with [Z.ai](https://chat.z.ai)'s AI-powered coding assistance.
+Sistema web em Django para criação automática de orçamentos para vendedores de painéis de LED.
 
-## ✨ Technology Stack
+## Funcionalidades
 
-This scaffold provides a robust foundation built with:
+- 📋 Criação de orçamentos com produtos do catálogo
+- 🏪 Catálogo de painéis (gabinetes) e controladoras
+- 📊 Cálculos automáticos de preços e medidas
+- 📄 Geração de PDF no padrão visual definido
+- 💱 Formatação monetária em PT-BR
+- 🔐 Sistema de autenticação de usuários
+- 📱 Interface responsiva e moderna
 
-### 🎯 Core Framework
-- **⚡ Next.js 15** - The React framework for production with App Router
-- **📘 TypeScript 5** - Type-safe JavaScript for better developer experience
-- **🎨 Tailwind CSS 4** - Utility-first CSS framework for rapid UI development
+## Tecnologias Utilizadas
 
-### 🧩 UI Components & Styling
-- **🧩 shadcn/ui** - High-quality, accessible components built on Radix UI
-- **🎯 Lucide React** - Beautiful & consistent icon library
-- **🌈 Framer Motion** - Production-ready motion library for React
-- **🎨 Next Themes** - Perfect dark mode in 2 lines of code
+- **Backend**: Django 5.0
+- **Banco de Dados**: SQLite (desenvolvimento) / PostgreSQL (produção)
+- **PDF Generation**: xhtml2pdf
+- **Frontend**: Bootstrap 5, jQuery
+- **Deploy**: Railway
 
-### 📋 Forms & Validation
-- **🎣 React Hook Form** - Performant forms with easy validation
-- **✅ Zod** - TypeScript-first schema validation
+## Instalação Local
 
-### 🔄 State Management & Data Fetching
-- **🐻 Zustand** - Simple, scalable state management
-- **🔄 TanStack Query** - Powerful data synchronization for React
-- **🌐 Axios** - Promise-based HTTP client
+### Pré-requisitos
 
-### 🗄️ Database & Backend
-- **🗄️ Prisma** - Next-generation Node.js and TypeScript ORM
-- **🔐 NextAuth.js** - Complete open-source authentication solution
+- Python 3.11+
+- pip
+- virtualenv (opcional)
 
-### 🎨 Advanced UI Features
-- **📊 TanStack Table** - Headless UI for building tables and datagrids
-- **🖱️ DND Kit** - Modern drag and drop toolkit for React
-- **📊 Recharts** - Redefined chart library built with React and D3
-- **🖼️ Sharp** - High performance image processing
+### Passos
 
-### 🌍 Internationalization & Utilities
-- **🌍 Next Intl** - Internationalization library for Next.js
-- **📅 Date-fns** - Modern JavaScript date utility library
-- **🪝 ReactUse** - Collection of essential React hooks for modern development
+1. **Clone o repositório**
+   ```bash
+   git clone <repository-url>
+   cd gerador-orcamento
+   ```
 
-## 🎯 Why This Scaffold?
+2. **Crie um ambiente virtual**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # Windows: venv\Scripts\activate
+   ```
 
-- **🏎️ Fast Development** - Pre-configured tooling and best practices
-- **🎨 Beautiful UI** - Complete shadcn/ui component library with advanced interactions
-- **🔒 Type Safety** - Full TypeScript configuration with Zod validation
-- **📱 Responsive** - Mobile-first design principles with smooth animations
-- **🗄️ Database Ready** - Prisma ORM configured for rapid backend development
-- **🔐 Auth Included** - NextAuth.js for secure authentication flows
-- **📊 Data Visualization** - Charts, tables, and drag-and-drop functionality
-- **🌍 i18n Ready** - Multi-language support with Next Intl
-- **🚀 Production Ready** - Optimized build and deployment settings
-- **🤖 AI-Friendly** - Structured codebase perfect for AI assistance
+3. **Instale as dependências**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## 🚀 Quick Start
+4. **Configure as variáveis de ambiente**
+   ```bash
+   cp .env.example .env
+   # Edite o arquivo .env com suas configurações
+   ```
+
+5. **Execute as migrações**
+   ```bash
+   python manage.py makemigrations
+   python manage.py migrate
+   ```
+
+6. **Crie um superusuário**
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+7. **Inicie o servidor de desenvolvimento**
+   ```bash
+   python manage.py runserver
+   ```
+
+8. **Acesse a aplicação**
+   - Interface: http://localhost:8000
+   - Admin: http://localhost:8000/admin
+
+## Configuração Inicial
+
+### 1. Cadastre Vendedores
+
+Acesse o admin Django em `/admin/core/vendedor/` e cadastre os vendedores.
+
+### 2. Cadastre Produtos
+
+- **Painéis**: `/admin/core/painel/`
+- **Controladoras**: `/admin/core/controladora/`
+
+### 3. Exemplo de Dados para Teste
+
+```python
+# Exemplo de painel
+Painel.objects.create(
+    modelo="P3 Outdoor",
+    tipo="outdoor",
+    pixel_pitch="P3",
+    largura_mm=960,
+    altura_mm=960,
+    preco_gabinete=18733.13,
+    linha="Rental"
+)
+
+# Exemplo de controladora
+Controladora.objects.create(
+    modelo="NovaPro UHD Jr",
+    preco=2500.00,
+    ficha_tecnica="Controladora para até 3840×2160 pixels"
+)
+```
+
+## Deploy no Railway
+
+### 1. Prepare o Projeto
+
+Certifique-se de que todos os arquivos de deploy estão presentes:
+- `requirements.txt`
+- `Procfile`
+- `runtime.txt`
+- `.env.example`
+
+### 2. Conecte ao Railway
 
 ```bash
-# Install dependencies
-npm install
+# Instale a CLI do Railway
+npm install -g @railway/cli
 
-# Start development server
-npm run dev
+# Faça login
+railway login
 
-# Build for production
-npm run build
-
-# Start production server
-npm start
+# Inicialize o projeto
+railway init
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your application running.
+### 3. Configure as Variáveis de Ambiente
 
-## 🤖 Powered by Z.ai
+No painel do Railway, configure as seguintes variáveis:
 
-This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
+```bash
+# Django Settings
+DEBUG=False
+SECRET_KEY=sua-chave-secreta-aleatoria
+DATABASE_URL=postgresql://user:pass@host:port/dbname
+STATIC_ROOT=/app/staticfiles
 
-- **💻 Code Generation** - Generate components, pages, and features instantly
-- **🎨 UI Development** - Create beautiful interfaces with AI assistance  
-- **🔧 Bug Fixing** - Identify and resolve issues with intelligent suggestions
-- **📝 Documentation** - Auto-generate comprehensive documentation
-- **🚀 Optimization** - Performance improvements and best practices
-
-Ready to build something amazing? Start chatting with Z.ai at [chat.z.ai](https://chat.z.ai) and experience the future of AI-powered development!
-
-## 📁 Project Structure
-
-```
-src/
-├── app/                 # Next.js App Router pages
-├── components/          # Reusable React components
-│   └── ui/             # shadcn/ui components
-├── hooks/              # Custom React hooks
-└── lib/                # Utility functions and configurations
+# Security Settings
+SECURE_BROWSER_XSS_FILTER=True
+SECURE_CONTENT_TYPE_NOSNIFF=True
+SECURE_HSTS_INCLUDE_SUBDOMAINS=True
+SECURE_HSTS_PRELOAD=True
+SECURE_HSTS_SECONDS=31536000
+SECURE_SSL_REDIRECT=True
+SESSION_COOKIE_SECURE=True
+CSRF_COOKIE_SECURE=True
 ```
 
-## 🎨 Available Features & Components
+### 4. Faça o Deploy
 
-This scaffold includes a comprehensive set of modern web development tools:
+```bash
+# Adicione os arquivos ao git
+git add .
+git commit -m "Initial commit"
 
-### 🧩 UI Components (shadcn/ui)
-- **Layout**: Card, Separator, Aspect Ratio, Resizable Panels
-- **Forms**: Input, Textarea, Select, Checkbox, Radio Group, Switch
-- **Feedback**: Alert, Toast (Sonner), Progress, Skeleton
-- **Navigation**: Breadcrumb, Menubar, Navigation Menu, Pagination
-- **Overlay**: Dialog, Sheet, Popover, Tooltip, Hover Card
-- **Data Display**: Badge, Avatar, Calendar
+# Envie para o Railway
+railway up
+```
 
-### 📊 Advanced Data Features
-- **Tables**: Powerful data tables with sorting, filtering, pagination (TanStack Table)
-- **Charts**: Beautiful visualizations with Recharts
-- **Forms**: Type-safe forms with React Hook Form + Zod validation
+### 5. Pós-Deploy
 
-### 🎨 Interactive Features
-- **Animations**: Smooth micro-interactions with Framer Motion
-- **Drag & Drop**: Modern drag-and-drop functionality with DND Kit
-- **Theme Switching**: Built-in dark/light mode support
+Após o deploy, execute as migrações no ambiente de produção:
 
-### 🔐 Backend Integration
-- **Authentication**: Ready-to-use auth flows with NextAuth.js
-- **Database**: Type-safe database operations with Prisma
-- **API Client**: HTTP requests with Axios + TanStack Query
-- **State Management**: Simple and scalable with Zustand
+```bash
+railway run python manage.py migrate
+railway run python manage.py createsuperuser
+```
 
-### 🌍 Production Features
-- **Internationalization**: Multi-language support with Next Intl
-- **Image Optimization**: Automatic image processing with Sharp
-- **Type Safety**: End-to-end TypeScript with Zod validation
-- **Essential Hooks**: 100+ useful React hooks with ReactUse for common patterns
+## Estrutura do Projeto
 
-## 🤝 Get Started with Z.ai
+```
+gerador-orcamento/
+├── gerador_orcamento/          # Configuração do projeto Django
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── wsgi.py
+│   └── asgi.py
+├── core/                       # App principal (models, admin, utils)
+│   ├── models.py              # Modelos de dados
+│   ├── admin.py               # Configuração do admin
+│   ├── utils.py               # Funções utilitárias
+│   └── ...
+├── orcamentos/                # App de orçamentos
+│   ├── views.py               # Views e lógica de negócio
+│   ├── forms.py               # Formulários
+│   ├── utils.py               # Utils específicos
+│   └── ...
+├── catalogo/                  # App de catálogo
+│   ├── views.py               # Views do catálogo
+│   └── ...
+├── templates/                 # Templates HTML
+│   ├── base/                  # Templates base
+│   ├── orcamentos/            # Templates de orçamentos
+│   ├── catalogo/              # Templates do catálogo
+│   └── ...
+├── static/                    # Arquivos estáticos
+├── media/                     # Arquivos de mídia
+├── requirements.txt           # Dependências Python
+├── Procfile                  # Configuração do Railway
+├── runtime.txt               # Versão do Python
+├── .env.example              # Exemplo de variáveis de ambiente
+└── manage.py                 # Script de gerenciamento Django
+```
 
-1. **Clone this scaffold** to jumpstart your project
-2. **Visit [chat.z.ai](https://chat.z.ai)** to access your AI coding assistant
-3. **Start building** with intelligent code generation and assistance
-4. **Deploy with confidence** using the production-ready setup
+## Uso da Aplicação
+
+### 1. Criar Orçamento
+
+1. Acesse `/orcamentos/novo/`
+2. Preencha as informações básicas (cliente, vendedor, desconto)
+3. Adicione itens do catálogo ou personalizados
+4. Configure frete e opções adicionais
+5. Revise e salve o orçamento
+
+### 2. Gerar PDF
+
+Após criar um orçamento, clique em "Gerar PDF" para baixar o arquivo completo com:
+- Capa e informações da empresa
+- Orçamento detalhado
+- Fichas técnicas dos produtos
+- Condições de pagamento
+
+### 3. Gerenciar Produtos
+
+Acesse o admin Django (`/admin/`) para:
+- Cadastrar/editar painéis e controladoras
+- Gerenciar vendedores
+- Visualizar e editar orçamentos
+
+## Formatos e Validações
+
+### Moeda (PT-BR)
+- **Entrada**: Use vírgula como separador decimal (ex: `1.000,50`)
+- **Validação**: Rejeita pontos como separador decimal
+- **Exibição**: `R$ 1.000,50`
+
+### Medidas
+- **Entrada**: Aceita vírgula ou ponto (ex: `2,50` ou `2.50`)
+- **Normalização**: Armazenado como Decimal
+- **Exibição**: 2 casas decimais (ex: `2,50 m`)
+
+### Cálculos Automáticos
+
+- **Painel Personalizado**: Preço por m² = Preço gabinete / Área gabinete
+- **Receive Cards**: Calculado baseado nas dimensões do painel
+- **Frete**: Combustível + Diárias baseado em distância e tempo
+- **Desconto**: Aplicado apenas sobre gabinetes + controladoras
+
+## Personalização
+
+### Layout do PDF
+
+Os templates HTML para geração de PDF estão em:
+- `templates/orcamentos/pdf/orcamento_completo.html`
+
+Para personalizar:
+- Altere cores e fontes no CSS
+- Modifique a estrutura das tabelas
+- Adicione/remova seções conforme necessário
+
+### Interface Web
+
+Os templates principais estão em:
+- `templates/base/base.html` (template base)
+- `templates/orcamentos/` (templates de orçamentos)
+- `templates/catalogo/` (templates do catálogo)
+
+## Troubleshooting
+
+### Problemas Comuns
+
+1. **Erro de permissão no PDF**
+   - Verifique se o diretório `pdfs/` tem permissão de escrita
+   - Certifique-se de que todas as dependências estão instaladas
+
+2. **Formatação de moeda incorreta**
+   - Verifique as configurações de locale no sistema
+   - Use sempre vírgula como separador decimal
+
+3. **Erro no deploy**
+   - Verifique todas as variáveis de ambiente
+   - Execute `python manage.py check` para validar a configuração
+
+### Logs
+
+Em produção, verifique os logs no Railway:
+```bash
+railway logs
+```
+
+## Contribuição
+
+1. Faça um fork do projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/nova-feature`)
+3. Commit suas mudanças (`git commit -am 'Add new feature'`)
+4. Push para a branch (`git push origin feature/nova-feature`)
+5. Crie um Pull Request
+
+## Licença
+
+Este projeto está sob licença MIT. Veja o arquivo LICENSE para mais detalhes.
+
+## Suporte
+
+Para dúvidas ou suporte:
+- Email: contato@ledexpert.com.br
+- Issues: [GitHub Issues](link-para-issues)
 
 ---
 
-Built with ❤️ for the developer community. Supercharged by [Z.ai](https://chat.z.ai) 🚀
+**LED Expert** - Soluções em Painéis de LED

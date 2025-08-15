@@ -1,0 +1,698 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Novo Orçamento - LED Expert{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wizard-step {
+        display: none;
+    }
+    .wizard-step.active {
+        display: block;
+    }
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+    .product-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .product-card:hover {
+        border-color: #ff6b35;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .product-card.selected {
+        border-color: #ff6b35;
+        background-color: #fff5f2;
+    }
+    .item-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+    .step {
+        flex: 1;
+        text-align: center;
+        padding: 0.5rem;
+        background-color: #e9ecef;
+        margin: 0 0.25rem;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .step.active {
+        background-color: #ff6b35;
+        color: white;
+    }
+    .step.completed {
+        background-color: #28a745;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-plus"></i> Novo Orçamento</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'orcamentos:orcamento_lista' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<form method="post" id="orcamentoForm">
+    {% csrf_token %}
+    
+    <!-- Indicador de Etapas -->
+    <div class="step-indicator">
+        <div class="step active" data-step="1">
+            <i class="fas fa-info-circle"></i><br>
+            <small>Informações</small>
+        </div>
+        <div class="step" data-step="2">
+            <i class="fas fa-shopping-cart"></i><br>
+            <small>Itens</small>
+        </div>
+        <div class="step" data-step="3">
+            <i class="fas fa-truck"></i><br>
+            <small>Frete</small>
+        </div>
+        <div class="step" data-step="4">
+            <i class="fas fa-check"></i><br>
+            <small>Finalizar</small>
+        </div>
+    </div>
+
+    <!-- Etapa 1: Informações Básicas -->
+    <div class="wizard-step active" id="step1">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Informações Básicas</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="cliente_nome" class="form-label">Nome do Cliente *</label>
+                            <input type="text" class="form-control" id="cliente_nome" name="cliente_nome" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="vendedor" class="form-label">Vendedor *</label>
+                            <select class="form-select" id="vendedor" name="vendedor" required>
+                                <option value="">Selecione um vendedor</option>
+                                {% for vendedor in vendedores %}
+                                    <option value="{{ vendedor.id }}">{{ vendedor.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="desconto_percent" class="form-label">Desconto (%)</label>
+                            <input type="text" class="form-control" id="desconto_percent" name="desconto_percent" 
+                                   placeholder="Ex: 10,00">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Etapa 2: Itens do Orçamento -->
+    <div class="wizard-step" id="step2">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Itens do Orçamento</h5>
+            </div>
+            <div class="card-body">
+                <!-- Abas para tipos de itens -->
+                <ul class="nav nav-tabs" id="itemTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="catalogo-tab" data-bs-toggle="tab" data-bs-target="#catalogo" type="button">
+                            <i class="fas fa-th-large"></i> Catálogo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="personalizado-tab" data-bs-toggle="tab" data-bs-target="#personalizado" type="button">
+                            <i class="fas fa-ruler-combined"></i> Personalizado
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="controladora-tab" data-bs-toggle="tab" data-bs-target="#controladora" type="button">
+                            <i class="fas fa-microchip"></i> Controladora
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content mt-3" id="itemTabsContent">
+                    <!-- Catálogo -->
+                    <div class="tab-pane fade show active" id="catalogo">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <select class="form-select" id="filtroTipo">
+                                    <option value="">Todos os tipos</option>
+                                    <option value="indoor">Indoor</option>
+                                    <option value="outdoor">Outdoor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-select" id="filtroLinha">
+                                    <option value="">Todas as linhas</option>
+                                    <option value="Rental">Rental</option>
+                                    <option value="Fixa">Fixa</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="product-grid" id="catalogoGrid">
+                            {% for painel in paineis %}
+                                <div class="product-card" data-painel-id="{{ painel.id }}">
+                                    <h6>{{ painel.modelo }}</h6>
+                                    <p class="text-muted small">{{ painel.get_tipo_display }} - {{ painel.pixel_pitch }}</p>
+                                    <p class="mb-1"><strong>{{ painel.largura_mm }}x{{ painel.altura_mm }}mm</strong></p>
+                                    <p class="price">R$ {{ painel.preco_gabinete|floatformat:2 }}</p>
+                                    <div class="mt-2">
+                                        <input type="number" class="form-control form-control-sm" placeholder="Qtd" min="1" value="1">
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-primary" id="addCatalogoItem">
+                                <i class="fas fa-plus"></i> Adicionar Item
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Personalizado -->
+                    <div class="tab-pane fade" id="personalizado">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Painel</label>
+                                    <select class="form-select" id="painelPersonalizado">
+                                        {% for painel in paineis %}
+                                            <option value="{{ painel.id }}">{{ painel.modelo }} - {{ painel.pixel_pitch }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label class="form-label">Largura (m)</label>
+                                    <input type="text" class="form-control" id="larguraM" placeholder="Ex: 2,50">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label class="form-label">Altura (m)</label>
+                                    <input type="text" class="form-control" id="alturaM" placeholder="Ex: 1,50">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="calculoPersonalizado" class="alert alert-info" style="display: none;">
+                            <h6>Cálculo:</h6>
+                            <p>Área: <span id="areaM2">0,00</span> m²</p>
+                            <p>Preço por m²: <span id="precoM2">R$ 0,00</span></p>
+                            <p>Total: <span id="totalPersonalizado">R$ 0,00</span></p>
+                            <p>Receive Cards: <span id="qtdReceiveCards">0</span> unidades</p>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-primary" id="addPersonalizadoItem">
+                                <i class="fas fa-plus"></i> Adicionar Item Personalizado
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Controladora -->
+                    <div class="tab-pane fade" id="controladora">
+                        <div class="product-grid" id="controladoraGrid">
+                            {% for controladora in controladoras %}
+                                <div class="product-card" data-controladora-id="{{ controladora.id }}">
+                                    <h6>{{ controladora.modelo }}</h6>
+                                    <p class="price">R$ {{ controladora.preco|floatformat:2 }}</p>
+                                    <div class="mt-2">
+                                        <input type="number" class="form-control form-control-sm" placeholder="Qtd" min="1" value="1">
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-primary" id="addControladoraItem">
+                                <i class="fas fa-plus"></i> Adicionar Controladora
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de itens adicionados -->
+                <div class="mt-4">
+                    <h6>Itens Adicionados</h6>
+                    <div class="item-list">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                    <th>Qtd</th>
+                                    <th>Valor</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itensAdicionados">
+                                <!-- Itens serão adicionados aqui via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Etapa 3: Frete e Opções -->
+    <div class="wizard-step" id="step3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Informações de Frete</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="distancia_km_ida" class="form-label">Distância (km ida)</label>
+                            <input type="text" class="form-control" id="distancia_km_ida" name="distancia_km_ida" 
+                                   placeholder="Ex: 100,50">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="horas_viagem_ida" class="form-label">Horas de viagem (ida)</label>
+                            <input type="text" class="form-control" id="horas_viagem_ida" name="horas_viagem_ida" 
+                                   placeholder="Ex: 2,50">
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="calculoFrete" class="alert alert-info" style="display: none;">
+                    <h6>Cálculo de Frete e Despesas:</h6>
+                    <p>Combustível: <span id="valorCombustivel">R$ 0,00</span></p>
+                    <p>Diárias: <span id="valorDiarias">R$ 0,00</span></p>
+                    <p><strong>Total: <span id="totalFrete">R$ 0,00</span></strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Opções Adicionais</h5>
+            </div>
+            <div class="card-body">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="incluir_estrutura" name="incluir_estrutura">
+                    <label class="form-check-label" for="incluir_estrutura">
+                        Incluir estrutura metálica
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="incluir_garantia_extra" name="incluir_garantia_extra">
+                    <label class="form-check-label" for="incluir_garantia_extra">
+                        Incluir garantia extra
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Etapa 4: Resumo -->
+    <div class="wizard-step" id="step4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Resumo do Orçamento</h5>
+            </div>
+            <div class="card-body">
+                <div id="resumoOrcamento">
+                    <!-- Resumo será preenchido via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botões de Navegação -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <button type="button" class="btn btn-outline-secondary" id="prevBtn" style="display: none;">
+                <i class="fas fa-arrow-left"></i> Anterior
+            </button>
+        </div>
+        <div class="col-md-6 text-end">
+            <button type="button" class="btn btn-primary" id="nextBtn">
+                Próximo <i class="fas fa-arrow-right"></i>
+            </button>
+            <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                <i class="fas fa-save"></i> Salvar Orçamento
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- Hidden field to store items data -->
+<input type="hidden" name="itens_orcamento" id="itensOrcamentoData" value="[]">
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Wizard functionality
+let currentStep = 1;
+const totalSteps = 4;
+let itensOrcamento = [];
+
+function showStep(step) {
+    $('.wizard-step').removeClass('active');
+    $(`#step${step}`).addClass('active');
+    
+    $('.step').removeClass('active completed');
+    for (let i = 1; i < step; i++) {
+        $(`.step[data-step="${i}"]`).addClass('completed');
+    }
+    $(`.step[data-step="${step}"]`).addClass('active');
+    
+    // Update navigation buttons
+    $('#prevBtn').toggle(step > 1);
+    $('#nextBtn').toggle(step < totalSteps);
+    $('#submitBtn').toggle(step === totalSteps);
+    
+    if (step === 4) {
+        updateResumo();
+    }
+}
+
+function nextStep() {
+    if (validateStep(currentStep)) {
+        currentStep++;
+        showStep(currentStep);
+    }
+}
+
+function prevStep() {
+    currentStep--;
+    showStep(currentStep);
+}
+
+function validateStep(step) {
+    if (step === 1) {
+        const cliente = $('#cliente_nome').val();
+        const vendedor = $('#vendedor').val();
+        if (!cliente || !vendedor) {
+            alert('Preencha todos os campos obrigatórios.');
+            return false;
+        }
+    } else if (step === 2) {
+        if (itensOrcamento.length === 0) {
+            alert('Adicione pelo menos um item ao orçamento.');
+            return false;
+        }
+    }
+    return true;
+}
+
+function updateResumo() {
+    const cliente = $('#cliente_nome').val();
+    const vendedor = $('#vendedor option:selected').text();
+    const desconto = $('#desconto_percent').val();
+    
+    let resumoHtml = `
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Cliente:</strong> ${cliente}</p>
+                <p><strong>Vendedor:</strong> ${vendedor}</p>
+                ${desconto ? `<p><strong>Desconto:</strong> ${desconto}%</p>` : ''}
+            </div>
+            <div class="col-md-6">
+                <p><strong>Itens:</strong> ${itensOrcamento.length}</p>
+            </div>
+        </div>
+        <hr>
+        <h6>Itens do Orçamento:</h6>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th>Qtd</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+    
+    let total = 0;
+    itensOrcamento.forEach(item => {
+        const valor = item.quantidade * item.preco_unit;
+        total += valor;
+        resumoHtml += `
+            <tr>
+                <td>${item.descricao}</td>
+                <td>${item.quantidade}</td>
+                <td>R$ ${valor.toFixed(2)}</td>
+            </tr>
+        `;
+    });
+    
+    resumoHtml += `
+            </tbody>
+        </table>
+        <hr>
+        <p><strong>Total:</strong> R$ ${total.toFixed(2)}</p>
+    `;
+    
+    $('#resumoOrcamento').html(resumoHtml);
+}
+
+// Add item functions
+function addCatalogoItem() {
+    const selected = $('.product-card.selected');
+    if (selected.length === 0) {
+        alert('Selecione um painel primeiro.');
+        return;
+    }
+    
+    const painelId = selected.data('painel-id');
+    const quantidade = selected.find('input').val();
+    const painel = selected.find('h6').text();
+    
+    const item = {
+        tipo: 'gabinete_catalogo',
+        painel_id: painelId,
+        quantidade: parseFloat(quantidade),
+        descricao: painel,
+        preco_unit: parseFloat(selected.find('.price').text().replace('R$ ', '').replace('.', '').replace(',', '.'))
+    };
+    
+    itensOrcamento.push(item);
+    updateItensList();
+    selected.removeClass('selected');
+    selected.find('input').val('1');
+}
+
+function addPersonalizadoItem() {
+    const painelId = $('#painelPersonalizado').val();
+    const larguraM = $('#larguraM').val();
+    const alturaM = $('#alturaM').val();
+    
+    if (!painelId || !larguraM || !alturaM) {
+        alert('Preencha todos os campos.');
+        return;
+    }
+    
+    const painelNome = $('#painelPersonalizado option:selected').text();
+    const areaM2 = $('#areaM2').text();
+    const precoM2 = $('#precoM2').text();
+    const total = $('#totalPersonalizado').text();
+    
+    const item = {
+        tipo: 'gabinete_personalizado',
+        painel_id: parseInt(painelId),
+        largura_m: parseFloat(larguraM.replace(',', '.')),
+        altura_m: parseFloat(alturaM.replace(',', '.')),
+        descricao: `${painelNome} (Personalizado)`,
+        preco_unit: parseFloat(total.replace('R$ ', '').replace('.', '').replace(',', '.'))
+    };
+    
+    itensOrcamento.push(item);
+    updateItensList();
+    
+    // Clear form
+    $('#larguraM').val('');
+    $('#alturaM').val('');
+    $('#calculoPersonalizado').hide();
+}
+
+function addControladoraItem() {
+    const selected = $('#controladoraGrid .product-card.selected');
+    if (selected.length === 0) {
+        alert('Selecione uma controladora primeiro.');
+        return;
+    }
+    
+    const controladoraId = selected.data('controladora-id');
+    const quantidade = selected.find('input').val();
+    const controladora = selected.find('h6').text();
+    
+    const item = {
+        tipo: 'controladora',
+        controladora_id: controladoraId,
+        quantidade: parseFloat(quantidade),
+        descricao: controladora,
+        preco_unit: parseFloat(selected.find('.price').text().replace('R$ ', '').replace('.', '').replace(',', '.'))
+    };
+    
+    itensOrcamento.push(item);
+    updateItensList();
+    selected.removeClass('selected');
+    selected.find('input').val('1');
+}
+
+function updateItensList() {
+    let html = '';
+    itensOrcamento.forEach((item, index) => {
+        const valor = item.quantidade * item.preco_unit;
+        html += `
+            <tr>
+                <td>${item.tipo === 'gabinete_catalogo' ? 'Painel Catálogo' : 
+                     item.tipo === 'gabinete_personalizado' ? 'Painel Personalizado' : 
+                     'Controladora'}</td>
+                <td>${item.descricao}</td>
+                <td>${item.quantidade}</td>
+                <td>R$ ${valor.toFixed(2)}</td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeItem(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    $('#itensAdicionados').html(html);
+    
+    // Update hidden field
+    $('#itensOrcamentoData').val(JSON.stringify(itensOrcamento));
+}
+
+function removeItem(index) {
+    itensOrcamento.splice(index, 1);
+    updateItensList();
+}
+
+// Event handlers
+$(document).ready(function() {
+    // Step navigation
+    $('#nextBtn').click(nextStep);
+    $('#prevBtn').click(prevStep);
+    
+    // Step indicator clicks
+    $('.step').click(function() {
+        const step = parseInt($(this).data('step'));
+        if (step <= currentStep || validateStep(currentStep)) {
+            currentStep = step;
+            showStep(currentStep);
+        }
+    });
+    
+    // Product selection
+    $(document).on('click', '.product-card', function(e) {
+        if (!$(e.target).is('input')) {
+            $(this).toggleClass('selected');
+        }
+    });
+    
+    // Add item buttons
+    $('#addCatalogoItem').click(addCatalogoItem);
+    $('#addPersonalizadoItem').click(addPersonalizadoItem);
+    $('#addControladoraItem').click(addControladoraItem);
+    
+    // Personalizado calculation
+    $('#larguraM, #alturaM').on('input', function() {
+        const largura = $('#larguraM').val();
+        const altura = $('#alturaM').val();
+        
+        if (largura && altura) {
+            $.ajax({
+                url: '{% url "orcamentos:calcular_item_personalizado" %}',
+                method: 'POST',
+                data: {
+                    'painel_id': $('#painelPersonalizado').val(),
+                    'largura_m': largura,
+                    'altura_m': altura,
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $('#areaM2').text(response.area_m2);
+                        $('#precoM2').text(response.preco_m2);
+                        $('#totalPersonalizado').text(response.valor_total);
+                        $('#qtdReceiveCards').text(response.qtd_receive_cards);
+                        $('#calculoPersonalizado').show();
+                    }
+                }
+            });
+        }
+    });
+    
+    // Frete calculation
+    $('#distancia_km_ida, #horas_viagem_ida').on('input', function() {
+        const distancia = $('#distancia_km_ida').val();
+        const horas = $('#horas_viagem_ida').val();
+        
+        if (distancia && horas) {
+            $.ajax({
+                url: '{% url "orcamentos:calcular_frete_ajax" %}',
+                method: 'POST',
+                data: {
+                    'distancia_km_ida': distancia,
+                    'horas_viagem_ida': horas,
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $('#totalFrete').text(response.valor_total);
+                        $('#calculoFrete').show();
+                    }
+                }
+            });
+        }
+    });
+    
+    // Form submission
+    $('#orcamentoForm').submit(function(e) {
+        if (validateStep(4)) {
+            $('#itensOrcamentoData').val(JSON.stringify(itensOrcamento));
+            return true;
+        }
+        return false;
+    });
+    
+    // Initialize
+    showStep(1);
+});
+
+// Make removeItem global
+window.removeItem = removeItem;
+</script>
+{% endblock %}
