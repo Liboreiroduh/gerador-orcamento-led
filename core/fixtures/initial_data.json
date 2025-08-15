@@ -1,0 +1,66 @@
+[
+    {
+        "model": "core.vendedor",
+        "pk": 1,
+        "fields": {
+            "nome": "Edu"
+        }
+    },
+    {
+        "model": "core.painel",
+        "pk": 1,
+        "fields": {
+            "modelo": "P3 Outdoor",
+            "tipo": "outdoor",
+            "pixel_pitch": "P3",
+            "largura_mm": 960,
+            "altura_mm": 960,
+            "preco_gabinete": "18733.13",
+            "linha": "Rental"
+        }
+    },
+    {
+        "model": "core.painel",
+        "pk": 2,
+        "fields": {
+            "modelo": "P5 Indoor",
+            "tipo": "indoor",
+            "pixel_pitch": "P5",
+            "largura_mm": 960,
+            "altura_mm": 960,
+            "preco_gabinete": "7990.00",
+            "linha": "Fixa"
+        }
+    },
+    {
+        "model": "core.painel",
+        "pk": 3,
+        "fields": {
+            "modelo": "P4 Outdoor",
+            "tipo": "outdoor",
+            "pixel_pitch": "P4",
+            "largura_mm": 1280,
+            "altura_mm": 960,
+            "preco_gabinete": "21500.00",
+            "linha": "Fixa"
+        }
+    },
+    {
+        "model": "core.controladora",
+        "pk": 1,
+        "fields": {
+            "modelo": "NovaPro UHD Jr",
+            "preco": "3500.00",
+            "ficha_tecnica": "Controladora HD com suporte para até 3840×2160 pixels. Portas: HDMI, DVI, Ethernet. Compatível com diversos modelos de painéis."
+        }
+    },
+    {
+        "model": "core.controladora",
+        "pk": 2,
+        "fields": {
+            "modelo": "ColorLight X4",
+            "preco": "5200.00",
+            "ficha_tecnica": "Controladora 4K com processamento avançado. Suporte para múltiplos sinais de entrada. Ideal para grandes instalações."
+        }
+    }
+]
